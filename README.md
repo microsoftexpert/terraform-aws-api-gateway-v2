@@ -43,37 +43,37 @@ Whether it's a star, a professional connection, or a coffee, every gesture helps
 ```mermaid
 flowchart LR
  subgraph identity["Identity & Access"]
- iamrole["tf-mod-aws-iam-role"]
- cognito["tf-mod-aws-cognito"]
+ iamrole["terraform-aws-iam-role"]
+ cognito["terraform-aws-cognito"]
  end
 
  subgraph net["Networking"]
- vpc["tf-mod-aws-vpc"]
- sg["tf-mod-aws-security-group"]
- r53["tf-mod-aws-route53-zone"]
+ vpc["terraform-aws-vpc"]
+ sg["terraform-aws-security-group"]
+ r53["terraform-aws-route53-zone"]
  end
 
  subgraph lbfam["Load Balancing"]
- lb["tf-mod-aws-lb"]
+ lb["terraform-aws-lb"]
  end
 
  subgraph security["Security"]
- acm["tf-mod-aws-acm"]
+ acm["terraform-aws-acm"]
  end
 
  subgraph observ["Observability"]
- logs["tf-mod-aws-cloudwatch-log-group"]
+ logs["terraform-aws-cloudwatch-log-group"]
  end
 
  subgraph serverless["Serverless"]
- lambda["tf-mod-aws-lambda"]
+ lambda["terraform-aws-lambda"]
  end
 
  subgraph v1["Legacy REST"]
- apigwv1["tf-mod-aws-api-gateway (v1)"]
+ apigwv1["terraform-aws-api-gateway (v1)"]
  end
 
- apigwv2["tf-mod-aws-api-gateway-v2"]
+ apigwv2["terraform-aws-api-gateway-v2"]
 
  lambda -->|"invoke_arn (integrations, authorizers)"| apigwv2
  acm -->|"certificate_arn (regional)"| apigwv2
@@ -191,7 +191,7 @@ the API exists; the initial `POST /apis` cannot be scoped narrower than
 ## 📁 Module Structure
 
 ```
-tf-mod-aws-api-gateway-v2/
+terraform-aws-api-gateway-v2/
 ├── providers.tf
 ├── variables.tf
 ├── main.tf
@@ -206,7 +206,7 @@ tf-mod-aws-api-gateway-v2/
 
 ```hcl
 module "orders_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "orders-api"
   protocol_type = "HTTP"
@@ -250,14 +250,14 @@ module "orders_api" {
 
 | Input | Type | Source module |
 |---|---|---|
-| `integrations[*].integration_uri` (Lambda) | `string` (invoke ARN) | `tf-mod-aws-lambda` |
-| `authorizers[*].authorizer_uri` | `string` (invoke ARN) | `tf-mod-aws-lambda` |
-| `integrations[*].integration_uri` (private) | `string` (listener ARN) | `tf-mod-aws-lb` |
-| `domain_names[*].certificate_arn` | `string` (ARN, regional) | `tf-mod-aws-acm` |
-| `vpc_links[*].subnet_ids` | `list(string)` | `tf-mod-aws-vpc` |
-| `vpc_links[*].security_group_ids` | `list(string)` | `tf-mod-aws-security-group` |
-| `authorizers[*].jwt_configuration.issuer` | `string` (URL) | `tf-mod-aws-cognito` |
-| `stages[*].access_log_destination_arn` | `string` (ARN) | `tf-mod-aws-cloudwatch-log-group` |
+| `integrations[*].integration_uri` (Lambda) | `string` (invoke ARN) | `terraform-aws-lambda` |
+| `authorizers[*].authorizer_uri` | `string` (invoke ARN) | `terraform-aws-lambda` |
+| `integrations[*].integration_uri` (private) | `string` (listener ARN) | `terraform-aws-lb` |
+| `domain_names[*].certificate_arn` | `string` (ARN, regional) | `terraform-aws-acm` |
+| `vpc_links[*].subnet_ids` | `list(string)` | `terraform-aws-vpc` |
+| `vpc_links[*].security_group_ids` | `list(string)` | `terraform-aws-security-group` |
+| `authorizers[*].jwt_configuration.issuer` | `string` (URL) | `terraform-aws-cognito` |
+| `stages[*].access_log_destination_arn` | `string` (ARN) | `terraform-aws-cloudwatch-log-group` |
 
 ### Emits
 
@@ -265,9 +265,9 @@ module "orders_api" {
 |---|---|---|
 | `id` / `arn` | API identifier / ARN | IAM policies, cross-module reference |
 | `api_endpoint` | Default execute-api invoke URI | Smoke tests, pre-custom-domain clients |
-| `execution_arn` / `stage_execution_arns` | `aws_lambda_permission.source_arn` scope | `tf-mod-aws-lambda` |
+| `execution_arn` / `stage_execution_arns` | `aws_lambda_permission.source_arn` scope | `terraform-aws-lambda` |
 | `invoke_urls` | Map of stage key => full invoke URL | Client configuration |
-| `domain_name_target_domain_names` / `domain_name_hosted_zone_ids` | Route 53 alias target | `tf-mod-aws-route53-zone` |
+| `domain_name_target_domain_names` / `domain_name_hosted_zone_ids` | Route 53 alias target | `terraform-aws-route53-zone` |
 | `vpc_link_ids` / `vpc_link_arns` | VPC Link identifiers | Internal `vpc_link_key` reference |
 | `tags_all` | Merged tags incl. `default_tags` | Governance/audit |
 
@@ -280,7 +280,7 @@ module "orders_api" {
 
 ```hcl
 module "http_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "hello-api"
   protocol_type = "HTTP"
@@ -315,7 +315,7 @@ module "http_api" {
 
 ```hcl
 module "secure_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "accounts-api"
   protocol_type = "HTTP"
@@ -363,7 +363,7 @@ module "secure_api" {
 
 ```hcl
 module "custom_auth_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "partner-api"
   protocol_type = "HTTP"
@@ -410,7 +410,7 @@ module "custom_auth_api" {
 
 ```hcl
 module "chat_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name                       = "chat-api"
   protocol_type              = "WEBSOCKET"
@@ -465,7 +465,7 @@ module "chat_api" {
 
 ```hcl
 module "internal_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "internal-orders-api"
   protocol_type = "HTTP"
@@ -511,7 +511,7 @@ module "internal_api" {
 
 ```hcl
 module "public_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "public-orders-api"
   protocol_type = "HTTP"
@@ -564,7 +564,7 @@ resource "aws_route53_record" "api" {
 
 ```hcl
 module "spa_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "spa-api"
   protocol_type = "HTTP"
@@ -606,7 +606,7 @@ module "spa_api" {
 
 ```hcl
 module "throttled_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "reports-api"
   protocol_type = "HTTP"
@@ -649,7 +649,7 @@ module "throttled_api" {
 
 ```hcl
 module "tagged_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "billing-api"
   protocol_type = "HTTP"
@@ -682,7 +682,7 @@ module "tagged_api" {
 
 ```hcl
 module "public_health_check" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "status-api"
   protocol_type = "HTTP"
@@ -720,7 +720,7 @@ locals {
 
 module "orders_api" {
   for_each = local.environments
-  source   = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source   = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "orders-api-${each.key}"
   protocol_type = "HTTP"
@@ -747,7 +747,7 @@ module "orders_api" {
 
 ```hcl
 module "validated_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "orders-validated-api"
   protocol_type = "HTTP"
@@ -803,7 +803,7 @@ import {
 
 ```hcl
 module "migration_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "orders-http-api"
   protocol_type = "HTTP"
@@ -846,25 +846,25 @@ module "migration_api" {
 
 ```hcl
 module "vpc" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-vpc?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-vpc?ref=v1.0.0"
   name   = "orders-vpc"
   #...
 }
 
 module "cognito_pool" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-cognito?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-cognito?ref=v1.0.0"
   name   = "orders-users"
   #...
 }
 
 module "api_cert" {
-  source      = "git::https://github.com/microsoftexpert/tf-mod-aws-acm?ref=v1.0.0"
+  source      = "git::https://github.com/microsoftexpert/terraform-aws-acm?ref=v1.0.0"
   domain_name = "api.example.com"
   # regional cert — same Region/provider as this module, NOT us-east-1
 }
 
 module "orders_lambda" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-lambda?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-lambda?ref=v1.0.0"
   name   = "orders-handler"
   vpc_config = {
     subnet_ids         = module.vpc.private_subnet_ids
@@ -874,13 +874,13 @@ module "orders_lambda" {
 }
 
 module "orders_logs" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-cloudwatch-log-group?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-cloudwatch-log-group?ref=v1.0.0"
   name   = "/aws/apigateway/orders-api"
   #...
 }
 
 module "orders_api" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 
   name          = "orders-api"
   protocol_type = "HTTP"
@@ -1055,7 +1055,7 @@ issuers/audiences and Lambda ARNs are not credentials).
 ## 🚀 Runbook
 
 ```powershell
-cd C:\GitHubCode\newawsmodules\tf-mod-aws-api-gateway-v2
+cd C:\GitHubCode\newawsmodules\terraform-aws-api-gateway-v2
 terraform init -backend=false
 terraform validate
 terraform fmt -check
@@ -1114,7 +1114,7 @@ invoke_urls = {
  genuinely meant to be public.
 - **Stage plan fails with "access_log_destination_arn is required"** — every
  stage in this module must be access-logged; wire a
- `tf-mod-aws-cloudwatch-log-group` ARN in.
+ `terraform-aws-cloudwatch-log-group` ARN in.
 - **Access logs never appear in CloudWatch even though the stage created
  fine** — the account-level API Gateway CloudWatch Logs role
  (`aws_api_gateway_account`) is not configured. This is an account-wide,

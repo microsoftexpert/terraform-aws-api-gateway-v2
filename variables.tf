@@ -147,10 +147,10 @@ aws_apigatewayv2_authorizer. Referenced by routes[*].authorizer_key.
  - jwt_configuration: REQUIRED when authorizer_type = "JWT".
  - audience: list of accepted JWT audiences (aud claim).
  - issuer: base URL of the token issuer, e.g. a Cognito user pool
- endpoint (tf-mod-aws-cognito) or external OIDC issuer.
+ endpoint (terraform-aws-cognito) or external OIDC issuer.
  - authorizer_uri: Lambda invoke_arn. REQUIRED when
  authorizer_type = "REQUEST". Wire from
- tf-mod-aws-lambda's invoke_arn output.
+ terraform-aws-lambda's invoke_arn output.
  - authorizer_credentials_arn: IAM role ARN API Gateway assumes to
  invoke a REQUEST authorizer, if the
  Lambda's resource policy does not
@@ -456,7 +456,7 @@ Referenced by api_mappings[*].stage_key.
 SECURE DEFAULT: access_log_settings is ALWAYS rendered — access_log_destination_arn
 is a REQUIRED field (no empty-string default), so every stage ships with access
 logging on from the first apply. Wire access_log_destination_arn from
-tf-mod-aws-cloudwatch-log-group's arn output.
+terraform-aws-cloudwatch-log-group's arn output.
 
  - name: stage name (e.g. "prod", "$default" for HTTP
  APIs to serve at the API root with no stage
@@ -473,7 +473,7 @@ tf-mod-aws-cloudwatch-log-group's arn output.
  - access_log_destination_arn: REQUIRED. CloudWatch Logs log group ARN to
  receive access logs (trailing ":*" is trimmed
  by the provider). Wire from
- tf-mod-aws-cloudwatch-log-group.
+ terraform-aws-cloudwatch-log-group.
  - access_log_format: single-line access log format string.
  Defaults to a JSON line covering requestId,
  sourceIp, requestTime, routeKey, status,
@@ -522,7 +522,7 @@ EOT
 
  validation {
  condition = alltrue([for k, v in var.stages: length(trimspace(v.access_log_destination_arn)) > 0])
- error_message = "Each stages[*].access_log_destination_arn is required and must be non-empty (secure baseline — every stage is access-logged). Wire from tf-mod-aws-cloudwatch-log-group."
+ error_message = "Each stages[*].access_log_destination_arn is required and must be non-empty (secure baseline — every stage is access-logged). Wire from terraform-aws-cloudwatch-log-group."
  }
 
  validation {
@@ -545,7 +545,7 @@ routing_rules[*].domain_name_key.
  - certificate_arn: REGIONAL ACM certificate ARN (same Region as this
  module — API Gateway V2 custom domains only support
  endpoint_type = "REGIONAL", unlike CloudFront). Wire
- from tf-mod-aws-acm.
+ from terraform-aws-acm.
  - security_policy: TLS security policy. Only "TLS_1_2" is a valid value
  today; defaults to "TLS_1_2" (also the floor).
  - ip_address_type: "ipv4" (default) or "dualstack".
@@ -627,7 +627,7 @@ override if using this feature).
  - match_base_paths: list of case-sensitive base paths to match (any_of).
  - match_headers: list of { header, value_glob } header matchers (any_of).
  - target_api_id: REST (v1) API identifier to invoke. Out-of-scope
- reference — wire from tf-mod-aws-api-gateway.
+ reference — wire from terraform-aws-api-gateway.
  - target_stage: REST (v1) API stage name to invoke.
  - strip_base_path: whether the matched base path is stripped before
  forwarding. Defaults to true.
@@ -665,9 +665,9 @@ service). Referenced by integrations[*].vpc_link_key.
 
  - name: VPC Link name. Max 128 characters.
  - security_group_ids: security groups attached to the VPC Link's ENIs. Wire
- from tf-mod-aws-security-group.
+ from terraform-aws-security-group.
  - subnet_ids: subnets the VPC Link's ENIs are placed in (private
- subnets recommended). Wire from tf-mod-aws-vpc.
+ subnets recommended). Wire from terraform-aws-vpc.
  - tags: extra tags merged over module tags for this VPC Link.
 EOT
  type = map(object({

@@ -38,7 +38,7 @@ output "execution_arn" {
  description = <<EOT
 ARN prefix for use in an aws_lambda_permission source_arn (Lambda integrations
 must grant apigateway.amazonaws.com invoke permission scoped to this ARN — that
-permission is granted by the CALLER, typically alongside tf-mod-aws-lambda,
+permission is granted by the CALLER, typically alongside terraform-aws-lambda,
 not by this module) or in an IAM policy authorizing the WebSocket @connections
 API.
 EOT
@@ -108,7 +108,7 @@ output "domain_name_target_domain_names" {
 }
 
 output "domain_name_hosted_zone_ids" {
- description = "Map of domain_names key => hosted_zone_id, for a Route 53 alias record's `zone_id`. Wire into tf-mod-aws-route53-zone."
+ description = "Map of domain_names key => hosted_zone_id, for a Route 53 alias record's `zone_id`. Wire into terraform-aws-route53-zone."
  value = { for k, d in aws_apigatewayv2_domain_name.this: k => d.domain_name_configuration[0].hosted_zone_id }
 }
 

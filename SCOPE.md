@@ -1,4 +1,4 @@
-# tf-mod-aws-api-gateway-v2 — SCOPE
+# terraform-aws-api-gateway-v2 — SCOPE
 
 Composite module for a secure-by-default Amazon **API Gateway Version 2** API —
 covering both **HTTP APIs** and **WebSocket APIs** — plus the full set of
@@ -33,46 +33,46 @@ mappings, routing rules, and VPC Links).
 
 - **Lambda functions** — `integrations[*].integration_uri` /
   `authorizers[*].authorizer_uri` accept a Lambda `invoke_arn` by reference.
-  Wire from `tf-mod-aws-lambda`. **The `aws_lambda_permission` grant that
+  Wire from `terraform-aws-lambda`. **The `aws_lambda_permission` grant that
   allows API Gateway to invoke the function is NOT created by this module** —
   it must be created alongside the Lambda function (typically in
-  `tf-mod-aws-lambda` or at the composition layer) using this module's
+  `terraform-aws-lambda` or at the composition layer) using this module's
   `execution_arn` / `stage_execution_arns` outputs as the `source_arn`.
 - **ACM certificates** — `domain_names[*].certificate_arn` accepts a REGIONAL
-  ACM certificate ARN. Wire from `tf-mod-aws-acm`. Unlike CloudFront, API
+  ACM certificate ARN. Wire from `terraform-aws-acm`. Unlike CloudFront, API
   Gateway V2 custom domains do NOT use a us-east-1 certificate — the
   certificate must be in the SAME Region as this module.
 - **VPC / subnets / security groups** — `vpc_links[*].subnet_ids` /
-  `security_group_ids` are consumed by reference. Wire from `tf-mod-aws-vpc`
-  and `tf-mod-aws-security-group`.
+  `security_group_ids` are consumed by reference. Wire from `terraform-aws-vpc`
+  and `terraform-aws-security-group`.
 - **Cognito user pools** — `authorizers[*].jwt_configuration.issuer` accepts a
   Cognito user pool's `endpoint` attribute (or any external OIDC issuer URL)
-  by reference. Wire from `tf-mod-aws-cognito`.
+  by reference. Wire from `terraform-aws-cognito`.
 - **CloudWatch log groups** — `stages[*].access_log_destination_arn` accepts a
-  log group ARN by reference. Wire from `tf-mod-aws-cloudwatch-log-group`. The
+  log group ARN by reference. Wire from `terraform-aws-cloudwatch-log-group`. The
   account-level CloudWatch Logs role for API Gateway (`aws_api_gateway_account`,
   shared across API Gateway V1 and V2) is also out of scope — see AWS
   Prerequisites below.
 - **Application/Network Load Balancer listeners** — a private `HTTP_PROXY`
   integration's `integration_uri` accepts an ALB/NLB listener ARN by reference.
-  Wire from `tf-mod-aws-lb`.
+  Wire from `terraform-aws-lb`.
 - **v1 REST APIs** — `routing_rules[*].target_api_id` / `target_stage`
   reference a v1 REST API and stage by ID/name. Wire from
-  `tf-mod-aws-api-gateway` (the V1 sibling module).
+  `terraform-aws-api-gateway` (the V1 sibling module).
 
 ## Consumes
 
 | Input | Type | Source module |
 |---|---|---|
-| `integrations[*].integration_uri` (Lambda) | `string` (invoke ARN) | `tf-mod-aws-lambda` |
-| `authorizers[*].authorizer_uri` | `string` (invoke ARN) | `tf-mod-aws-lambda` |
-| `integrations[*].integration_uri` (private) | `string` (listener ARN) | `tf-mod-aws-lb` |
-| `domain_names[*].certificate_arn` | `string` (ARN, regional) | `tf-mod-aws-acm` |
-| `vpc_links[*].subnet_ids` | `list(string)` | `tf-mod-aws-vpc` |
-| `vpc_links[*].security_group_ids` | `list(string)` | `tf-mod-aws-security-group` |
-| `authorizers[*].jwt_configuration.issuer` | `string` (URL) | `tf-mod-aws-cognito` |
-| `stages[*].access_log_destination_arn` | `string` (ARN) | `tf-mod-aws-cloudwatch-log-group` |
-| `routing_rules[*].target_api_id` / `target_stage` | `string` | `tf-mod-aws-api-gateway` (v1) |
+| `integrations[*].integration_uri` (Lambda) | `string` (invoke ARN) | `terraform-aws-lambda` |
+| `authorizers[*].authorizer_uri` | `string` (invoke ARN) | `terraform-aws-lambda` |
+| `integrations[*].integration_uri` (private) | `string` (listener ARN) | `terraform-aws-lb` |
+| `domain_names[*].certificate_arn` | `string` (ARN, regional) | `terraform-aws-acm` |
+| `vpc_links[*].subnet_ids` | `list(string)` | `terraform-aws-vpc` |
+| `vpc_links[*].security_group_ids` | `list(string)` | `terraform-aws-security-group` |
+| `authorizers[*].jwt_configuration.issuer` | `string` (URL) | `terraform-aws-cognito` |
+| `stages[*].access_log_destination_arn` | `string` (ARN) | `terraform-aws-cloudwatch-log-group` |
+| `routing_rules[*].target_api_id` / `target_stage` | `string` | `terraform-aws-api-gateway` (v1) |
 
 ## Required IAM permissions
 
@@ -120,10 +120,10 @@ than `arn:aws:apigateway:<region>::/apis`.
 | `id` | API identifier | Any module/resource needing the raw API ID |
 | `arn` | API ARN — cross-resource reference type | IAM policies scoping access to this API |
 | `api_endpoint` | Default execute-api invoke URI | Route 53 CNAME (pre-custom-domain), smoke tests |
-| `execution_arn` | ARN prefix for `aws_lambda_permission.source_arn` | `tf-mod-aws-lambda` (Lambda resource policy) |
+| `execution_arn` | ARN prefix for `aws_lambda_permission.source_arn` | `terraform-aws-lambda` (Lambda resource policy) |
 | `invoke_urls` | Map of stage key => full invoke URL | Client configuration, smoke tests |
-| `stage_execution_arns` | Map of stage key => execution ARN | `tf-mod-aws-lambda` (stage-scoped permission) |
-| `domain_name_target_domain_names` / `domain_name_hosted_zone_ids` | Alias-record target + zone | `tf-mod-aws-route53-zone` |
+| `stage_execution_arns` | Map of stage key => execution ARN | `terraform-aws-lambda` (stage-scoped permission) |
+| `domain_name_target_domain_names` / `domain_name_hosted_zone_ids` | Alias-record target + zone | `terraform-aws-route53-zone` |
 | `vpc_link_ids` / `vpc_link_arns` | VPC Link identifiers | Internal reference by `integrations[*].vpc_link_key`; external monitoring |
 | `tags_all` | All tags incl. provider `default_tags` | Governance/audit |
 
@@ -201,7 +201,7 @@ than `arn:aws:apigateway:<region>::/apis`.
   proxies) — the module cannot forbid it outright, but it can force every
   occurrence to be an explicit, grep-able opt-out in the caller's `.tfvars`.
 - **`access_log_destination_arn` is required, not optional-with-a-null-
-  default**, unlike `tf-mod-aws-lb`'s `access_logs.bucket` pattern (which
+  default**, unlike `terraform-aws-lb`'s `access_logs.bucket` pattern (which
   allows `enabled = false`). API Gateway access logs are cheap, stage-level,
   and foundational to incident response for an API surface — there is no
   documented, defensible reason to ship a stage with logging off, so this

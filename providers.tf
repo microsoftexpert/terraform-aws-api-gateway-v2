@@ -27,7 +27,7 @@ terraform {
 # issued in the SAME Region as this module's provider.
 #
 # module "http_api" {
-# source = "git::https://github.com/microsoftexpert/tf-mod-aws-api-gateway-v2?ref=v1.0.0"
+# source = "git::https://github.com/microsoftexpert/terraform-aws-api-gateway-v2?ref=v1.0.0"
 # # inherits the default `aws` provider (whatever Region it points at)
 # name = "orders-api"
 # protocol_type = "HTTP"
